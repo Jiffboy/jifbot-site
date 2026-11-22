@@ -6,6 +6,7 @@ from endpoints.changelogs import changelogs_endpoint
 from endpoints.stats import stats_endpoint
 from endpoints.content import content_endpoint
 from endpoints.character import character_endpoint
+from endpoints.cheesechase import cheesechase_endpoint
 import sys
 
 app = Flask(__name__, template_folder="templates", static_folder="../frontend/build", static_url_path="")
@@ -14,6 +15,7 @@ app.register_blueprint(changelogs_endpoint)
 app.register_blueprint(stats_endpoint)
 app.register_blueprint(content_endpoint)
 app.register_blueprint(character_endpoint)
+app.register_blueprint(cheesechase_endpoint)
 
 
 # This handles discord embeds which are routed here.
