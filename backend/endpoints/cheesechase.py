@@ -62,3 +62,32 @@ def validatekey():
     if name is None:
         return json.dumps({"valid": False, "username": ""})
     return json.dumps({"valid": True, "username": name[0]})
+
+
+@cheesechase_endpoint.route('/api/cheese/scores/<version>/<map>/<mode>')
+def scores(version, map, mode):
+    connection = sqlite3.connect(os.getenv('JIFBOT_DB'))
+    cursor = connection.cursor()
+    target = cursor.execute("""
+        WITH r AS (
+            SELECT *, ROW_NUMBER() OVER (
+                PARTITION BY UserId
+                ORDER BY Time
+            ) as number
+            FROM CheeseChaseTime
+            WHERE Version = ? AND Map = ? AND Mode = ?
+        )
+        SELECT User.Name, r.Character, r.Time, r.Seed
+        FROM r
+        JOIN User ON r.UserId = User.UserId
+        WHERE r.number = 1
+        ORDER BY r.Time
+    """, (version, map, mode))
+    entries = target.fetchall()
+
+    json_list = []
+    count = 1
+    for entry in entries:
+        json_list.append({"rank": count, "name": entry[0], "character": entry[1], "time": entry[2], "seed": entry[3]})
+        count += 1
+    return json.dumps({"scores": json_list})
