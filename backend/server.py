@@ -19,8 +19,8 @@ app.register_blueprint(cheesechase_endpoint)
 
 
 # This handles discord embeds which are routed here.
-@app.route('/b/<name>')
-def blorbo_page(name):
+@app.route('/b/<id>')
+def blorbo_page(id):
     user_agent = request.headers.get("User-Agent", "")
 
     is_bot = any(bot in user_agent.lower() for bot in [
@@ -31,8 +31,8 @@ def blorbo_page(name):
     if is_bot:
         connection = sqlite3.connect(os.getenv('JIFBOT_DB'))
         cursor = connection.cursor()
-        cursor.execute(f"SELECT Key, Name, Description, ImageType FROM Character WHERE Key == ? ORDER BY Name ASC",
-                       (name,))
+        cursor.execute(f"SELECT Id, Name, Description, ImageType FROM Character WHERE Id == ? ORDER BY Name ASC",
+                       (id,))
         character = cursor.fetchone()
 
         if character is None:
